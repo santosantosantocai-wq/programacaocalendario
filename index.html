@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santos, Santas e Titulos de Nossa Senhora - SSS</title>
+<style>
+:root{
+  --bg:#faf7f3;--card:#fff;--border:#e6ddd2;--text:#2c2420;--muted:#6b5f54;
+  --accent:#7a2048;--accent-l:#f3e3ea;--gold:#c8973a;
+  --warn-bg:#fdf0d9;--warn-b:#e8b85c;
+  --urg-bg:#fbe2de;--urg-b:#d9613f;
+  --com-bg:#f5e8e3;--com-t:#8a3a1f;
+  --cat-bg:#eee9f6;--cat-t:#4a3580;
+  --tema-bg:#e3f0e8;--tema-t:#1e6b3a;--tema-b:#5aab72;
+  --sss-bg:#f3e3ea;--sss-t:#7a2048;--sss-b:#c4587a;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1815;--card:#262220;--border:#3a332d;--text:#f0e9e3;--muted:#b3a89c;
+  --accent:#d98aac;--accent-l:#3a2230;
+  --warn-bg:#3a2e15;--warn-b:#a87a2c;
+  --urg-bg:#3f2218;--urg-b:#c9603a;
+  --com-bg:#3a241c;--com-t:#e8a98a;
+  --cat-bg:#2a2438;--cat-t:#b8a8e8;
+  --tema-bg:#1a3022;--tema-t:#7dd89a;--tema-b:#3a8f55;
+  --sss-bg:#3a2030;--sss-t:#e8a0c0;--sss-b:#a04068;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding-bottom:3rem}
+header{background:var(--accent);color:#fff;padding:1.4rem 1.2rem 1.2rem;text-align:center}
+header h1{font-size:18px;font-weight:700;margin-bottom:3px}
+header p{font-size:12px;opacity:.9}
+main{max-width:700px;margin:0 auto;padding:1.2rem}
+.controls{display:flex;gap:8px;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+select{padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px}
+.count{font-size:13px;color:var(--muted)}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.7rem 1rem;margin-bottom:7px}
+.item.alerta{background:var(--warn-bg);border-color:var(--warn-b)}
+.item.urgente{background:var(--urg-bg);border-color:var(--urg-b)}
+.item.tema-mes{background:var(--tema-bg);border-color:var(--tema-b);border-left:4px solid var(--tema-b)}
+.item.sss-aniv{background:var(--sss-bg);border-color:var(--sss-b);border-left:4px solid var(--sss-b)}
+.dt{min-width:60px;text-align:center;flex-shrink:0}
+.dt .d{font-size:14px;font-weight:600}
+.dt .r{font-size:11px;color:var(--muted)}
+.body{flex:1}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nome{font-size:14px;font-weight:600}
+.badge{font-size:11px;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.badge.cat{background:var(--cat-bg);color:var(--cat-t)}
+.badge.com{background:var(--com-bg);color:var(--com-t)}
+.badge.tema{background:var(--tema-bg);color:var(--tema-t);border:1px solid var(--tema-b)}
+.badge.sss{background:var(--sss-bg);color:var(--sss-t);border:1px solid var(--sss-b)}
+.badge.av{background:var(--warn-b);color:#3a2a05}
+.badge.ur{background:var(--urg-b);color:#fff}
+.nota{font-size:12px;color:var(--muted);margin-top:3px}
+.vazio{color:var(--muted);font-size:14px;padding:1.5rem 0;text-align:center}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Santos, Santas e Titulos de Nossa Senhora</h1>
+  <p>Datas catholicas e comemorativas - alertas de 30 e 15 dias para avisar os franqueados</p>
+</header>
+<main>
+  <div class="controls">
+    <select id="f">
+      <option value="all">Todas as datas</option>
+      <option value="a30">Alerta - proximos 30 dias</option>
+      <option value="a15">Urgente - proximos 15 dias</option>
+      <option value="cat">Santos e datas catholicas</option>
+      <option value="com">Datas comemorativas / comerciais</option>
+      <option value="tema">Temas mensais</option>
+    </select>
+    <span class="count" id="c"></span>
+  </div>
+  <div id="lista"></div>
+</main>
+<footer>Santo Santo Santo Franchising - uso interno</footer>
+<script>
+function easter(Y){
+  var a=Y%19,b=Math.floor(Y/100),c=Y%100,d=Math.floor(b/4),e=b%4,
+      f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+      h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
+      l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+      mo=Math.floor((h+l-7*m+114)/31),
+      dy=((h+l-7*m+114)%31)+1;
+  return new Date(Y,mo-1,dy);
+}
+function D(d,n){var r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function nSun(Y,M,n){
+  var d=new Date(Y,M,1),f=D(d,(7-d.getDay())%7);
+  return D(f,(n-1)*7);
+}
+function baptism(Y){
+  var ep=new Date(Y,0,6),diff=(7-ep.getDay())%7||7;
+  return D(ep,diff);
+}
+function scj(e){return D(e,68);}
+function crRei(Y){
+  var d=new Date(Y,11,3),off=d.getDay()%7;
+  return D(d,-off);
+}
+function adv(Y){return D(crRei(Y),7);}
+function bf(Y){
+  var b=new Date(Y,10,30),off=(b.getDay()+1)%7;
+  return D(b,-off);
+}
+function fmt(d){
+  var m=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  return d.getDate()+' '+m[d.getMonth()]+' '+d.getFullYear();
+}
+function diff(a,b){return Math.round((b-a)/86400000);}
+
+function events(Y){
+  var e=easter(Y),car=D(e,-47),cor=D(e,60),sc=scj(e),bfD=bf(Y);
+  var ev=[];
+  function a(dt,nm,tp,nt){ev.push({date:dt,nome:nm,tipo:tp,nota:nt||'',sss:false});}
+  function s(dt,nm,tp,nt){ev.push({date:dt,nome:nm,tipo:tp,nota:nt||'',sss:true});}
+
+  // TEMAS MENSAIS
+  a(new Date(Y,0,1),'JANEIRO - Mes da Paz','tema','Abertura do ano, liquidacoes de verao e renovacao de estoque');
+  a(new Date(Y,4,1),'MAIO - Mes Mariano','tema','Mes dedicado a Nossa Senhora - valorizar imagens, escapularios e acessorios marianos');
+  a(new Date(Y,6,1),'JULHO - Mes do Dizimo','tema','Explorar linha Ceu Aberto para sensibilizar paroquias e dizimistas');
+  a(new Date(Y,7,1),'AGOSTO - Mes das Vocacoes','tema','Vocacao presbiteral, familiar, religiosa e leiga - homenagens nas paroquias');
+  a(new Date(Y,8,1),'SETEMBRO - Mes da Biblia','tema','Palavra de Deus e Leitura Orante - linha de Biblias e acessorios');
+  a(new Date(Y,9,1),'OUTUBRO - Mes das Missoes','tema','Evangelizacao e missao - acessorios tematicos e devocionais');
+
+  // JANEIRO
+  a(new Date(Y,0,1),'Santa Maria, Mae de Deus','cat','Solenidade - dia de preceito');
+  a(new Date(Y,0,1),'Ano Novo','com','Liquidacoes de verao, renovacao de estoque');
+  a(new Date(Y,0,6),'Epifania do Senhor','cat','Solenidade - Dia de Reis; destacar incensos e acessorios');
+  a(baptism(Y),'Batismo do Senhor','cat','Linha de batismo, pias de agua benta, velas');
+  a(new Date(Y,0,17),'Santo Antao','cat','');
+  a(new Date(Y,0,20),'Sao Sebastiao','cat','Santos guerreiros - linha de imagens e devocionais');
+  a(new Date(Y,0,24),'Sao Francisco de Sales','cat','');
+  a(new Date(Y,0,28),'Santo Tomas de Aquino','cat','');
+  a(new Date(Y,0,31),'Sao Joao Bosco','cat','');
+
+  // FEVEREIRO
+  a(new Date(Y,1,2),'Apresentacao do Senhor - N.Sra. das Candeias','cat','Linha de velas votivas - fieis levam para abencoas');
+  a(new Date(Y,1,3),'Sao Bras','cat','');
+  a(new Date(Y,1,9),'Santa Apolonia - Dia do Dentista','com','Presentes para dentistas - linha variada');
+  a(new Date(Y,1,10),'Santa Escolastica','cat','Irma de Sao Bento - aproveitar linha Medalha de Sao Bento');
+  a(new Date(Y,1,11),'N.Sra. de Lourdes - Dia Mundial do Enfermo','cat','Pecas de cura: pulseiras, tercos, medalhas');
+  a(car,'Carnaval','com','Acessorios coloridos e brilhantes - pico de vendas');
+  a(D(car,3),'Quarta-feira de Cinzas - inicio da Quaresma','cat','Crucifixos, pias de agua benta, incensos - cor roxa em destaque');
+
+  // MARCO
+  a(new Date(Y,2,8),'Dia Internacional da Mulher','com','Forte para joias e bijuterias');
+  a(new Date(Y,2,15),'Dia do Consumidor','com','Promocoes e campanhas de desconto');
+  a(new Date(Y,2,19),'Sao Jose','cat','Solenidade - dia de preceito; imagens com Menino Jesus e lirio');
+  a(new Date(Y,2,25),'Anunciacao do Senhor','cat','Inicio da novena 9 meses com Maria - livros e acessorios marianos');
+  a(D(e,-7),'Domingo de Ramos','cat','Inicio da Semana Santa');
+  a(D(e,-3),'Quinta-feira Santa','cat','Instituicao do Sacerdocio - presentes para padres; incensos');
+  a(D(e,-2),'Sexta-feira da Paixao','cat','Jejum e abstinencia - crucifixos em destaque');
+  a(D(e,-1),'Sabado Santo - Vigilia Pascal','cat','Cirio pascal, velas, pias de agua benta, incensos');
+
+  // ABRIL
+  a(e,'Pascoa da Ressurreicao do Senhor','cat','Solenidade maior - dia de preceito');
+  a(new Date(Y,3,7),'Dia Mundial da Saude','com','Acessorios bem-estar');
+  a(D(e,7),'Domingo da Divina Misericordia','cat','Imagens de Jesus Misericordioso, Diario de Santa Faustina');
+  a(new Date(Y,3,10),'Dia do Irmao','com','Acessorios e presentes entre irmaos');
+  a(new Date(Y,3,19),'Santo Expedito','cat','Santo das Causas Urgentes - imagens e devocionais Ave Maria');
+  a(new Date(Y,3,28),'Sta. Gianna / Sao Luis de Montfort','cat','');
+  a(new Date(Y,3,29),'Santa Catarina de Siena','cat','');
+
+  // MAIO
+  a(new Date(Y,4,1),'Sao Jose Operario / Dia do Trabalho','cat','Imagens com Menino Jesus carpinteiro');
+  a(nSun(Y,4,2),'Dia das Maes','com','MAIOR PICO DO ANO - reforcar estoque com antecedencia');
+  a(new Date(Y,4,13),'N.Sra. de Fatima','cat','Imagens em todas as apresentacoes');
+  a(D(e,39),'Ascensao do Senhor','cat','Solenidade - incensos leves e florais');
+  a(new Date(Y,4,22),'Santa Rita de Cassia','cat','Santa dos casos impossiveis - linha devocional completa + incenso');
+  a(D(e,49),'Pentecostes','cat','Solenidade - simbologia do Espirito Santo e do fogo; velas em destaque');
+  a(new Date(Y,4,25),'Virgem Maria, Mae da Igreja','cat','Festa mariana - explorar titulos de Nossa Senhora');
+  a(new Date(Y,4,26),'Sao Filipe Neri','cat','');
+  a(D(e,56),'Santissima Trindade / Visitacao de N.Sra.','cat','Solenidade - conjuntos em tres (velas kit, crucifixos)');
+
+  // JUNHO
+  a(cor,'Corpus Christi','cat','Solenidade - dia de preceito; 1a Comunhao nas paroquias');
+  a(new Date(Y,5,11),'Inicio da Copa do Mundo 2026','com','Acessorios verde-amarelos e cores dos paises');
+  a(new Date(Y,5,12),'Dia dos Namorados','com','Alta procura por joias e presentes');
+  a(sc,'Sagrado Coracao de Jesus','cat','Solenidade - escapularios de porta, imagens, linha de madeira de demolicao');
+  a(D(sc,1),'Imaculado Coracao de Maria','cat','Imagens conjugadas dos dois Coracoes');
+  a(new Date(Y,5,13),'Santo Antonio','cat','Tradicoes juninas - linha devocional');
+  a(new Date(Y,5,21),'Sao Luis Gonzaga','cat','');
+  a(new Date(Y,5,22),'Sao Thomas More','cat','');
+  a(new Date(Y,5,24),'Natividade de Sao Joao Batista','cat','Solenidade - Tradicoes juninas');
+  a(new Date(Y,5,27),'N.Sra. do Perpetuo Socorro','cat','Titulo muito popular - imagens em destaque');
+  a(new Date(Y,5,29),'Sao Pedro e Sao Paulo','cat','Solenidade - Tradicoes juninas');
+
+  // JULHO
+  a(new Date(Y,6,9),'Madre Paulina','cat','Acoes com franquias da Regiao Sul');
+  a(new Date(Y,6,11),'Sao Bento','cat','Semana Sao Bento - medalhas, quebra de maldicoes, adesivos para veiculos');
+  a(new Date(Y,6,12),'Sao Luis e Santa Zelia Martin','cat','Pais de Santa Teresinha');
+  a(new Date(Y,6,16),'N.Sra. do Carmo','cat','Escapularios em todas as versoes - inclusive os decorativos');
+  a(new Date(Y,6,22),'Santa Maria Madalena','cat','');
+  a(new Date(Y,6,25),'Sao Cristovao','cat','Protetor dos motoristas - itens para veiculos; adesivos Medalha de Sao Bento');
+  a(new Date(Y,6,26),'Dia dos Avos / Sant Ana e Sao Joaquim','com','Pais de Nossa Senhora - linha devocional');
+  a(new Date(Y,6,30),'Dia do Amigo','com','Presentes e acessorios entre amigos');
+  a(new Date(Y,6,31),'Santo Inacio de Loyola','cat','');
+
+  // AGOSTO
+  a(new Date(Y,7,4),'Dia do Padre - Sao Joao Maria Vianney','cat','Guia Ceu Aberto - homenagem aos padres; linha devocional variada');
+  a(new Date(Y,7,6),'Transfiguracao do Senhor','cat','');
+  a(new Date(Y,7,11),'Santa Clara de Assis','cat','');
+  a(new Date(Y,7,13),'Santa Dulce dos Pobres','cat','Santa brasileira - linha devocional');
+  a(new Date(Y,7,15),'Assuncao de N.Sra. - inicio da Quarentena de Sao Miguel','cat','Solenidade - dupla linha: mariana + Sao Miguel Arcanjo');
+  a(new Date(Y,7,22),'Nossa Senhora Rainha','cat','Linha mariana - explorar outros titulos de Nossa Senhora');
+  a(new Date(Y,7,25),'Sao Luis Rei da Franca','cat','');
+  a(new Date(Y,7,27),'Santa Monica','cat','');
+  a(new Date(Y,7,28),'Santo Agostinho','cat','');
+  a(nSun(Y,7,2),'Dia dos Pais','com','Forte data presenteavel - relogios, carteiras, acessorios');
+
+  // SETEMBRO
+  a(new Date(Y,8,7),'Independencia do Brasil - Semana do Brasil','com','Promocoes patrioticas');
+  a(new Date(Y,8,8),'Natividade de N.Sra.','cat','Linha mariana - titulos de Nossa Senhora');
+  a(new Date(Y,8,14),'Exaltacao da Santa Cruz','cat','Linha de crucifixos - decoracao e acessorios');
+  a(new Date(Y,8,15),'N.Sra. das Dores / Piedade','cat','Linha mariana');
+  a(new Date(Y,8,21),'Sao Mateus Evangelista','cat','Linha de Biblias e acessorios');
+  a(new Date(Y,8,23),'Padre Pio de Pietrelcina','cat','Devocionais e linha editorial Ave Maria');
+  a(new Date(Y,8,26),'Sao Cosme e Damiao','cat','Associacao com a linha infantil');
+  s(new Date(Y,8,29),'Aniversario SSS + Sao Miguel, Gabriel e Rafael','sss','Festa dos Arcanjos - linha de imagens, incensos e devocionais');
+  a(new Date(Y,8,30),'Sao Jeronimo - Dia da Secretaria','com','Linha de Biblias; presentear secretarias nas paroquias');
+
+  // OUTUBRO
+  a(new Date(Y,9,1),'Santa Teresinha do Menino Jesus','cat','Linha de incensos em destaque');
+  a(new Date(Y,9,2),'Santos Anjos da Guarda','cat','Linha infantil - pecas baby');
+  a(new Date(Y,9,4),'Sao Francisco de Assis','cat','Acessorios PET');
+  a(new Date(Y,9,5),'Santa Faustina / Sao Benedito','cat','Divina Misericordia - imagens e linha editorial');
+  a(new Date(Y,9,7),'N.Sra. do Rosario','cat','Linha de tercos e imagens de Nossa Senhora');
+  a(new Date(Y,9,12),'N.Sra. Aparecida / Dia das Criancas','com','Padroeira do Brasil - linha mariana + linha jovem/colors');
+  a(new Date(Y,9,15),'Dia do Professor / Santa Teresa de Avila','com','Joias e acessorios como presente');
+  a(new Date(Y,9,16),'Sta. Edwiges / Sta. Margarida Maria Alacoque','cat','Santa dos endividados + 12 Promessas - itens para carteira');
+  a(new Date(Y,9,18),'Sao Lucas Evangelista','cat','Linha de Biblias e acessorios');
+  a(new Date(Y,9,28),'Sao Judas Tadeu / Sao Simao','cat','Santo dos casos desesperados - linha devocional');
+
+  // NOVEMBRO
+  a(new Date(Y,10,1),'Dia de Todos os Santos','cat','Solenidade - variedade de representacoes na loja');
+  a(new Date(Y,10,2),'Dia de Finados','cat','Velas votivas para acender pela intencao de falecidos');
+  a(new Date(Y,10,20),'Dia da Consciencia Negra','com','Reflexao e celebracao da cultura afro-brasileira');
+  a(new Date(Y,10,21),'Apresentacao de N.Sra.','cat','Linha mariana');
+  a(new Date(Y,10,22),'Santa Cecilia','cat','Guia Ceu Aberto - homenagem aos musicos nas paroquias');
+  a(crRei(Y),'Cristo Rei do Universo','cat','Solenidade - encerramento do Ano Liturgico; dia do leigo');
+  a(new Date(Y,10,25),'Santa Catarina de Alexandria','cat','');
+  a(new Date(Y,10,27),'N.Sra. das Gracas','cat','Linha de medalhas e imagens');
+  a(bfD,'Black Friday','com','Planejar estoque com 60 dias de antecedencia');
+  a(D(bfD,3),'Cyber Monday','com','Foco em e-commerce');
+  a(adv(Y),'1 Domingo do Advento','cat','Inicio do novo Ano Liturgico - Coroa do Advento, montagem do presepio');
+
+  // DEZEMBRO
+  a(new Date(Y,11,8),'Imaculada Conceicao de N.Sra.','cat','Solenidade - dia de preceito; linha mariana');
+  a(new Date(Y,11,9),'Sao Juan Diego','cat','Vidente de Guadalupe - explorar linha mariana 9-12/dez');
+  a(new Date(Y,11,12),'N.Sra. de Guadalupe','cat','Linha mariana entre 9 e 12 de dezembro');
+  a(new Date(Y,11,13),'Santa Luzia','cat','Devocional - protecao dos olhos');
+  a(new Date(Y,11,14),'Sao Joao da Cruz','cat','');
+  a(new Date(Y,11,25),'Natal do Senhor','com','Maior data comercial do ano - Amigo Secreto com Fe');
+  a(new Date(Y,11,27),'Sao Joao Apostolo e Evangelista','cat','Retomar apelo as Biblias e acessorios');
+  a(new Date(Y,11,31),'Reveillon','com','Acessorios de festa, looks de virada - dourado/prateado');
+
+  return ev;
+}
+
+function render(){
+  var today=new Date();today.setHours(0,0,0,0);
+  var ev=events(today.getFullYear()).concat(events(today.getFullYear()+1));
+  ev.forEach(function(e){e.date.setHours(0,0,0,0);e.d=Math.round((e.date-today)/86400000);});
+  ev=ev.filter(function(e){return e.d>=-1&&e.d<=400;});
+  ev.sort(function(a,b){return a.d-b.d;});
+  var f=document.getElementById('f').value;
+  var list=ev.filter(function(e){
+    if(f==='a30') return e.d>=0&&e.d<=30;
+    if(f==='a15') return e.d>=0&&e.d<=15;
+    if(f==='cat') return e.tipo==='cat';
+    if(f==='com') return e.tipo==='com';
+    if(f==='tema') return e.tipo==='tema';
+    return true;
+  });
+  document.getElementById('c').textContent=list.length+' data(s)';
+  var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  var html='';
+  list.slice(0,100).forEach(function(e){
+    var urg=e.d>=0&&e.d<=15;
+    var al=e.d>=0&&e.d<=30;
+    var isTema=e.tipo==='tema';
+    var isSSS=e.sss;
+    var cls=isSSS?' sss-aniv':isTema?' tema-mes':urg?' urgente':al?' alerta':'';
+    var dstr=e.date.getDate()+' '+meses[e.date.getMonth()]+' '+e.date.getFullYear();
+    var drel=e.d===0?'hoje':e.d+'d';
+    html+='<div class="item'+cls+'">';
+    html+='<div class="dt"><div class="d">'+dstr+'</div><div class="r">'+drel+'</div></div>';
+    html+='<div class="body"><div class="row"><span class="nome">'+e.nome+'</span>';
+    if(isSSS) html+='<span class="badge sss">aniversario SSS</span>';
+    else if(isTema) html+='<span class="badge tema">tema do mes</span>';
+    else html+='<span class="badge '+e.tipo+'">'+(e.tipo==='com'?'comercial':'catholica')+'</span>';
+    if(!isTema&&!isSSS){
+      if(urg) html+='<span class="badge ur">comprar agora (15d)</span>';
+      else if(al) html+='<span class="badge av">avisar franqueados</span>';
+    }
+    html+='</div>';
+    if(e.nota) html+='<div class="nota">'+e.nota+'</div>';
+    html+='</div></div>';
+  });
+  if(!list.length) html='<div class="vazio">Nenhuma data nesse filtro.</div>';
+  document.getElementById('lista').innerHTML=html;
+}
+document.getElementById('f').addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
